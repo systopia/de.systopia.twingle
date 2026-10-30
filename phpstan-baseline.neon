@@ -768,12 +768,6 @@ parameters:
 			path: CRM/Twingle/Submission.php
 
 		-
-			message: '#^Parameter \#1 \$array of function reset is passed by reference, so it expects variables only\.$#'
-			identifier: argument.byRef
-			count: 1
-			path: CRM/Twingle/Submission.php
-
-		-
 			message: '#^Parameter \#1 \$donation_rhythm of static method CRM_Twingle_Submission\:\:getFrequencyMapping\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -807,12 +801,6 @@ parameters:
 			message: '#^Parameter \#2 \$datetime of static method DateTime\:\:createFromFormat\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: CRM/Twingle/Submission.php
-
-		-
-			message: '#^Parameter \#2 \$error_code of class Civi\\Twingle\\Exceptions\\BaseException constructor expects string, null given\.$#'
-			identifier: argument.type
-			count: 1
 			path: CRM/Twingle/Submission.php
 
 		-
