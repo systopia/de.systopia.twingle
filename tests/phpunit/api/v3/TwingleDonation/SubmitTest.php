@@ -300,7 +300,7 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
 
   public function testPersonIdMatcherDeduplicatesContact(): void {
     $xcmConfig = CRM_Xcm_Configuration::getConfigProfile();
-    $xcmConfig->setRules(['CRM_Xcm_Matcher_PersonIdMatcher']);
+    $xcmConfig->setRules(['CRM_Xcm_Matcher_TwinglePersonIdMatcher']);
     $xcmConfig->store();
 
     $firstSubmission = self::SUBMISSION;

@@ -24,7 +24,7 @@ if (!\CRM_Extension_System::singleton()->getMapper()->isActiveModule('identitytr
 
 return [
   [
-    'name' => 'OptionValue__xcm_matching_rules__CRM_Xcm_Matcher_PersonIdMatcher',
+    'name' => 'OptionValue__xcm_matching_rules__CRM_Xcm_Matcher_TwinglePersonIdMatcher',
     'entity' => 'OptionValue',
     'cleanup' => 'unused',
     'update' => 'unmodified',
@@ -33,8 +33,8 @@ return [
       'values' => [
         'option_group_id.name' => 'xcm_matching_rules',
         'label' => E::ts('Twingle: Person ID'),
-        'value' => 'CRM_Xcm_Matcher_PersonIdMatcher',
-        'name' => 'CRM_Xcm_Matcher_PersonIdMatcher',
+        'value' => 'CRM_Xcm_Matcher_TwinglePersonIdMatcher',
+        'name' => 'CRM_Xcm_Matcher_TwinglePersonIdMatcher',
         'is_reserved' => TRUE,
       ],
       'match' => [

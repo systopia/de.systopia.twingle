@@ -25,7 +25,7 @@ if (!class_exists('CRM_Xcm_Matcher_IdTrackerMatcher')) {
 /**
  * Will use the ID tracker to match the field 'twingle_person_id'
  */
-class CRM_Xcm_Matcher_PersonIdMatcher extends CRM_Xcm_Matcher_IdTrackerMatcher {
+class CRM_Xcm_Matcher_TwinglePersonIdMatcher extends CRM_Xcm_Matcher_IdTrackerMatcher {
 
   public const IDENTIFIER_TYPE = 'twingle_person_id';
 
