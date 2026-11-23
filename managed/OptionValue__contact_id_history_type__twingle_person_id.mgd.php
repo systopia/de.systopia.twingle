@@ -24,7 +24,7 @@ if (!\CRM_Extension_System::singleton()->getMapper()->isActiveModule('identitytr
 
 return [
   [
-    'name' => 'OptionValue__contact_id_history_type__person_id',
+    'name' => 'OptionValue__contact_id_history_type__twingle_person_id',
     'entity' => 'OptionValue',
     'cleanup' => 'unused',
     'update' => 'unmodified',
@@ -33,8 +33,8 @@ return [
       'values' => [
         'option_group_id.name' => 'contact_id_history_type',
         'label' => E::ts('Person ID'),
-        'value' => 'person_id',
-        'name' => 'person_id',
+        'value' => 'twingle_person_id',
+        'name' => 'twingle_person_id',
         'is_reserved' => TRUE,
         'is_active' => TRUE,
         'icon' => 'fa-user-circle',

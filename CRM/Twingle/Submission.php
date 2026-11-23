@@ -647,7 +647,7 @@ class CRM_Twingle_Submission {
       'user_language' => 'preferred_language',
       'user_title' => 'formal_title',
       'debit_iban' => 'iban',
-      'person_id' => 'person_id',
+      'person_id' => 'twingle_person_id',
     ] as $contact_param => $contact_component) {
       if (!empty($this->params[$contact_param])) {
         $contact_data[$contact_component] = $this->params[$contact_param];
@@ -793,14 +793,14 @@ class CRM_Twingle_Submission {
         try {
           civicrm_api3('Contact', 'addidentity', [
             'contact_id' => $contact_id,
-            'identifier_type' => 'person_id',
+            'identifier_type' => 'twingle_person_id',
             'identifier' => $params['person_id'],
           ]);
         }
         catch (CRM_Core_Exception $exception) {
           Civi::log()->warning(
             sprintf(
-              '%s: Failed to persist person_id for contact %d: %s',
+              '%s: Failed to persist twingle_person_id for contact %d: %s',
               E::LONG_NAME,
               $contact_id,
               $exception->getMessage()

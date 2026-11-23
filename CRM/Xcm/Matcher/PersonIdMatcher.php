@@ -23,14 +23,14 @@ if (!class_exists('CRM_Xcm_Matcher_IdTrackerMatcher')) {
 // phpcs:enable
 
 /**
- * Will use the ID tracker to match the field 'person_id'
+ * Will use the ID tracker to match the field 'twingle_person_id'
  */
 class CRM_Xcm_Matcher_PersonIdMatcher extends CRM_Xcm_Matcher_IdTrackerMatcher {
 
-  public const IDENTIFIER_TYPE = 'person_id';
+  public const IDENTIFIER_TYPE = 'twingle_person_id';
 
   public function __construct() {
-    parent::__construct(self::IDENTIFIER_TYPE, ['person_id']);
+    parent::__construct(self::IDENTIFIER_TYPE, ['twingle_person_id']);
   }
 
 }

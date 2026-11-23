@@ -106,7 +106,7 @@ class api_v3_TwingleDonation_CancelTest extends TestCase implements HeadlessInte
 
     /** @var array{values: array<int|string, array{id: int|string}>} $identitySearch */
     $identitySearch = civicrm_api3('Contact', 'findbyidentity', [
-      'identifier_type' => 'person_id',
+      'identifier_type' => 'twingle_person_id',
       'identifier' => 'P-CANCEL-123',
     ]);
     self::assertCount(1, $identitySearch['values']);
@@ -120,7 +120,7 @@ class api_v3_TwingleDonation_CancelTest extends TestCase implements HeadlessInte
       ->method('warning')
       ->with(
         self::matchesRegularExpression(
-          '/Failed to persist person_id for contact \d+: Simulated addidentity failure/'
+          '/Failed to persist twingle_person_id for contact \d+: Simulated addidentity failure/'
         ),
         self::arrayHasKey('exception')
       );

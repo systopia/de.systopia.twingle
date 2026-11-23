@@ -272,9 +272,9 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
     /** @var array{value: string} $optionValue */
     $optionValue = civicrm_api3('OptionValue', 'getsingle', [
       'option_group_name' => 'contact_id_history_type',
-      'name' => 'person_id',
+      'name' => 'twingle_person_id',
     ]);
-    self::assertEquals('person_id', $optionValue['value']);
+    self::assertEquals('twingle_person_id', $optionValue['value']);
 
     $submission = self::SUBMISSION;
     $submission['trx_id'] = 'TW_TRX_ID_1';
@@ -290,7 +290,7 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
 
     /** @var array{values: array<int|string, array{id: int|string}>} $identitySearch */
     $identitySearch = civicrm_api3('Contact', 'findbyidentity', [
-      'identifier_type' => 'person_id',
+      'identifier_type' => 'twingle_person_id',
       'identifier' => 'P-DONOR1001',
     ]);
     self::assertCount(1, $identitySearch['values']);
@@ -335,7 +335,7 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
       ->method('warning')
       ->with(
         self::matchesRegularExpression(
-          '/Failed to persist person_id for contact \d+: Simulated addidentity failure/'
+          '/Failed to persist twingle_person_id for contact \d+: Simulated addidentity failure/'
         ),
         self::arrayHasKey('exception')
       );

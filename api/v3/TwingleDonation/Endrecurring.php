@@ -103,14 +103,14 @@ function civicrm_api3_twingle_donation_endrecurring($params) {
       try {
         civicrm_api3('Contact', 'addidentity', [
           'contact_id' => (int) $contribution['contact_id'],
-          'identifier_type' => 'person_id',
+          'identifier_type' => 'twingle_person_id',
           'identifier' => $params['person_id'],
         ]);
       }
       catch (CRM_Core_Exception $exception) {
         Civi::log()->warning(
           sprintf(
-            '%s: Failed to persist person_id for contact %d: %s',
+            '%s: Failed to persist twingle_person_id for contact %d: %s',
             E::LONG_NAME,
             (int) $contribution['contact_id'],
             $exception->getMessage()

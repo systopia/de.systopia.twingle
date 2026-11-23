@@ -122,7 +122,7 @@ class CRM_Twingle_SubmissionTest extends AbstractTwingleHeadlessTestCase {
 
     /** @var array{values: array<int|string, array{id: int|string}>} $identitySearch */
     $identitySearch = civicrm_api3('Contact', 'findbyidentity', [
-      'identifier_type' => 'person_id',
+      'identifier_type' => 'twingle_person_id',
       'identifier' => 'P-123456',
     ]);
     self::assertCount(1, $identitySearch['values']);
@@ -135,7 +135,7 @@ class CRM_Twingle_SubmissionTest extends AbstractTwingleHeadlessTestCase {
     $logger->expects(self::once())
       ->method('warning')
       ->with(
-        self::matchesRegularExpression('/Failed to persist person_id for contact \d+/'),
+        self::matchesRegularExpression('/Failed to persist twingle_person_id for contact \d+/'),
         self::arrayHasKey('exception')
       );
 
