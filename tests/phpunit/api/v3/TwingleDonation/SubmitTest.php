@@ -345,7 +345,6 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
     $logManager = Civi::container()->get('psr_log_manager');
     if ($logManager instanceof LogManager) {
       $logRef = new ReflectionProperty(LogManager::class, 'channels');
-      $logRef->setAccessible(TRUE);
       $origChannels = $logRef->getValue($logManager);
       $logRef->setValue($logManager, ['default' => $logger]);
     }

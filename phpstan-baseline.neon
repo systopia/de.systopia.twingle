@@ -499,6 +499,12 @@ parameters:
 			path: CRM/Twingle/Form/Profile.php
 
 		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 3
+			path: CRM/Twingle/Form/Profile.php
+
+		-
 			message: '#^Cannot access offset ''values'' on array\|int\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1

@@ -18,10 +18,7 @@ declare(strict_types = 1);
 use Civi\API\Event\PrepareEvent;
 use Civi\Core\LogManager;
 use Civi\Test\Api3TestTrait;
-use Civi\Test\CiviEnvBuilder;
-use Civi\Test\HeadlessInterface;
-use Civi\Test\TransactionalInterface;
-use PHPUnit\Framework\TestCase;
+use Civi\Twingle\AbstractTwingleHeadlessTestCase;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -30,7 +27,7 @@ use Psr\Log\LoggerInterface;
  * @group headless
  * @covers ::civicrm_api3_twingle_donation_endrecurring
  */
-class api_v3_TwingleDonation_EndrecurringTest extends TestCase implements HeadlessInterface, TransactionalInterface {
+class api_v3_TwingleDonation_EndrecurringTest extends AbstractTwingleHeadlessTestCase {
 
   use Api3TestTrait;
 
@@ -72,13 +69,6 @@ class api_v3_TwingleDonation_EndrecurringTest extends TestCase implements Headle
     'user_company' => NULL,
     'user_extrafield' => NULL,
   ];
-
-  public function setUpHeadless(): CiviEnvBuilder {
-    return \Civi\Test::headless()
-      ->install(['de.systopia.xcm', 'de.systopia.identitytracker'])
-      ->installMe(__DIR__)
-      ->apply();
-  }
 
   public function testEndrecurringDonationWithPersonId(): void {
     /** @var array{values: array{contact: int|string}} $submitResult */
@@ -136,7 +126,6 @@ class api_v3_TwingleDonation_EndrecurringTest extends TestCase implements Headle
     $logManager = Civi::container()->get('psr_log_manager');
     if ($logManager instanceof LogManager) {
       $logRef = new ReflectionProperty(LogManager::class, 'channels');
-      $logRef->setAccessible(TRUE);
       $origChannels = $logRef->getValue($logManager);
       $logRef->setValue($logManager, ['default' => $logger]);
     }
