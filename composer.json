@@ -25,7 +25,8 @@
         "systopia/de.systopia.xcm": "^1.15"
     },
     "require-dev": {
-        "project60/org.project60.sepa": "^1.14"
+        "project60/org.project60.sepa": "^1.14",
+        "systopia/de.systopia.identitytracker": "^1.6"
     },
     "autoload": {
         "classmap": ["ComposerHelper.php"]
