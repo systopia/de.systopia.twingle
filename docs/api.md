@@ -71,8 +71,11 @@ contributor.
 
 ##### Company field holding the donor's own name
 
-Some donors enter their own name in the company field. If `user_company` is
-the donor's name, the donation is a private one, as if the field were empty:
+Some donors enter their own name in the company field. By default, such a
+company is recorded as an organisation like any other. With the setting
+*Prevent same-name organizations* in the Twingle API settings enabled, a
+`user_company` that is the donor's name makes the donation a private one, as if
+the field were empty:
 no organisation is looked up or created, there is no employer relationship, the
 contribution is recorded on the individual and the company value is not
 stored.
@@ -87,8 +90,9 @@ Anything else stays an organisation, for example `Erika Mustermann GmbH`,
 `Mustermann GmbH`, `Erika Mustermann e. K.`, `E. Mustermann` or a name with a
 middle name that is not part of the submitted first name.
 
-A business that uses nothing but the owner's name, such as a freelancer who
-enters `Erika Mustermann` as company, is therefore recorded as a private
+With the setting enabled, a business that uses nothing but the owner's name,
+such as a freelancer who enters `Erika Mustermann` as company, is recorded as a
+private
 donation of the individual. Receipts and letters look the same for such a
 contact, as name and address do not differ. Where the organisation contact is
 needed, create it and move the contribution to it by hand.

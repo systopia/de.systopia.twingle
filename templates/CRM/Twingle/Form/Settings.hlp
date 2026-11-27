@@ -20,6 +20,12 @@
     {ts domain="de.systopia.twingle" 1="<a href=\"https://github.com/project60/org.project60.sepa\" target=\"_blank\">CiviSEPA (<kbd>org.project60.sepa</kbd>) extension</a>"}When the %1 is enabled, you can activate this to use your own references instead of the ones submitted by Twingle.{/ts}
 {/htxt}
 
+{htxt id='id-twingle_prevent_same_name_organizations'}
+    <p>{ts domain="de.systopia.twingle"}When enabled, a donation whose company field holds the donor's own name is recorded as a private donation: no organization is looked up or created, there is no employer relationship and the contribution is recorded on the individual.{/ts}</p>
+    <p>{ts domain="de.systopia.twingle"}The company counts as the donor's name if it reads first name and last name in either order, or last name, comma, first name, ignoring case and spacing. For a donor <em>Erika Mustermann</em> these are, among others, <kbd>Erika Mustermann</kbd>, <kbd>mustermann erika</kbd> and <kbd>Mustermann,Erika</kbd>. Anything else, such as <kbd>Erika Mustermann GmbH</kbd>, stays an organization.{/ts}</p>
+    <p>{ts domain="de.systopia.twingle"}A freelancer who enters nothing but their own name as company is then recorded as a private donor, too.{/ts}</p>
+{/htxt}
+
 {htxt id='id-twingle_protect_recurring'}
     {ts domain="de.systopia.twingle"}Will protect all recurring contributions created by Twingle from termination, since this does NOT terminate the Twingle collection process{/ts}
 {/htxt}

@@ -719,12 +719,15 @@ class CRM_Twingle_Submission {
       // individual.
       $submitted_address = $this->prepareAddressParams($params, $profile);
 
-      // Prepare parameter mapping for organisation. A company named like the
-      // donor is no organisation, the donation is a private one.
+      // Prepare parameter mapping for organisation. Optionally, a company
+      // named like the donor is no organisation but a private donation.
       if (
         is_string($params['user_company'])
         && '' !== $params['user_company']
-        && !self::isDonorName($params['user_company'], $params)
+        && !(
+          (bool) Civi::settings()->get('twingle_prevent_same_name_organizations')
+          && self::isDonorName($params['user_company'], $params)
+        )
       ) {
         $params['organization_name'] = $params['user_company'];
         unset($params['user_company']);

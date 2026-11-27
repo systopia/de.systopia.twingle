@@ -73,6 +73,14 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
   ];
 
   /**
+   * {@inheritDoc}
+   */
+  protected function tearDown(): void {
+    \Civi::settings()->revert('twingle_prevent_same_name_organizations');
+    parent::tearDown();
+  }
+
+  /**
    * Test contribution date selection.
    */
   public function testContributionDate(): void {
@@ -145,12 +153,14 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
   }
 
   /**
-   * Test that a company named like the donor is a private donation: no
-   * organisation and no employer, the contribution on the individual.
+   * Test that, with same-name organizations prevented, a company named like
+   * the donor is a private donation: no organisation and no employer, the
+   * contribution on the individual.
    *
    * @dataProvider donorNames
    */
   public function testCompanyNamedLikeTheDonor(string $company): void {
+    \Civi::settings()->set('twingle_prevent_same_name_organizations', TRUE);
     $organisations = Contact::get(FALSE)->addWhere('contact_type', '=', 'Organization');
     $count = $organisations->execute()->count();
 
@@ -195,9 +205,40 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
   }
 
   /**
-   * Test that a company merely containing the donor's name is an organisation.
+   * Test that, by default, a company named like the donor is an organisation.
+   */
+  public function testCompanyNamedLikeTheDonorByDefault(): void {
+    /** @var array{values: array{contact: int, organization: int, contribution: array{id: int|string}}} $result */
+    $result = civicrm_api3('TwingleDonation', 'submit', [
+      'user_firstname' => 'Erika',
+      'user_lastname' => 'Mustermann',
+      'user_company' => 'Erika Mustermann',
+    ] + self::SUBMISSION);
+
+    self::assertSame(
+      'Erika Mustermann',
+      Contact::get(FALSE)
+        ->addSelect('organization_name')
+        ->addWhere('id', '=', $result['values']['organization'])
+        ->execute()
+        ->single()['organization_name']
+    );
+    self::assertSame(
+      $result['values']['organization'],
+      Contribution::get(FALSE)
+        ->addSelect('contact_id')
+        ->addWhere('id', '=', $result['values']['contribution']['id'])
+        ->execute()
+        ->single()['contact_id']
+    );
+  }
+
+  /**
+   * Test that, with same-name organizations prevented, a company merely
+   * containing the donor's name is an organisation.
    */
   public function testCompanyContainingTheDonorName(): void {
+    \Civi::settings()->set('twingle_prevent_same_name_organizations', TRUE);
     /** @var array{values: array{organization: int, contribution: array{id: int|string}}} $result */
     $result = civicrm_api3('TwingleDonation', 'submit', [
       'user_firstname' => 'Erika',
