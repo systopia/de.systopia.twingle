@@ -46,6 +46,15 @@
       </td>
     </tr>
 
+    <tr class="crm-twingle-form-block-prevent-same-name-organizations">
+      <td class="label">{$form.twingle_prevent_same_name_organizations.label}
+        {help id="id-twingle_prevent_same_name_organizations" title=$form.twingle_prevent_same_name_organizations.label}
+      </td>
+      <td>
+        {$form.twingle_prevent_same_name_organizations.html}
+      </td>
+    </tr>
+
     <tr class="crm-twingle-form-block-recurring-protection">
       <td class="label">{$form.twingle_protect_recurring.label}
         {help id="id-twingle_protect_recurring" title=$form.twingle_protect_recurring.label}

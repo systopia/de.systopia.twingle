@@ -32,6 +32,7 @@ class CRM_Twingle_Form_Settings extends CRM_Core_Form {
     'twingle_prefix',
     'twingle_use_sepa',
     'twingle_dont_use_reference',
+    'twingle_prevent_same_name_organizations',
     'twingle_protect_recurring',
     'twingle_protect_recurring_activity_type',
     'twingle_protect_recurring_activity_subject',
@@ -64,6 +65,12 @@ class CRM_Twingle_Form_Settings extends CRM_Core_Form {
       'checkbox',
       'twingle_dont_use_reference',
       E::ts('Use CiviSEPA generated reference')
+    );
+
+    $this->add(
+      'checkbox',
+      'twingle_prevent_same_name_organizations',
+      E::ts('Prevent same-name organizations')
     );
 
     $this->add(
