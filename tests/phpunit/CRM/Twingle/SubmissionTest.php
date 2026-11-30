@@ -59,7 +59,7 @@ class CRM_Twingle_SubmissionTest extends AbstractTwingleHeadlessTestCase {
     /** @phpstan-var array{id: int|string} $contribution */
     $contribution = $this->callAPISuccess('Contribution', 'create', [
       'contact_id' => $contact['id'],
-      'financial_type_id' => 1,
+      'financial_type_id' => CRM_Twingle_Submission::getDonationFinancialTypeId(),
       'total_amount' => 25.0,
     ]);
 

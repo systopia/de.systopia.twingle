@@ -39,6 +39,10 @@ abstract class AbstractTwingleHeadlessTestCase extends TestCase implements Headl
         'de.systopia.identitytracker',
       ])
       ->installMe(__DIR__)
+      ->callback(function (): void {
+        \CRM_Core_BAO_ConfigSetting::enableComponent('CiviContribute');
+        \CRM_Core_BAO_ConfigSetting::enableComponent('CiviMember');
+      })
       ->apply();
   }
 

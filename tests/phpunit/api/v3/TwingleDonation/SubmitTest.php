@@ -206,10 +206,14 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
    * by default and for the organisation when the profile says so.
    */
   public function testCompanyMembership(): void {
+    $ownerOrg = $this->callAPISuccess('Contact', 'create', [
+      'contact_type' => 'Organization',
+      'organization_name' => 'Twingle Membership Org',
+    ]);
     $membership_type_id = (int) MembershipType::create(FALSE)
       ->addValue('name', 'Supporter')
-      ->addValue('member_of_contact_id', 1)
-      ->addValue('financial_type_id', 1)
+      ->addValue('member_of_contact_id', (int) $ownerOrg['id'])
+      ->addValue('financial_type_id', CRM_Twingle_Submission::getDonationFinancialTypeId())
       ->addValue('duration_unit', 'year')
       ->addValue('duration_interval', 1)
       ->addValue('period_type', 'rolling')

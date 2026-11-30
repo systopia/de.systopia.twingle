@@ -27,6 +27,33 @@ class CRM_Twingle_Submission {
   public const LOCATION_TYPE_ID_WORK = 2;
 
   /**
+   * Retrieves the ID of the "Work" location type dynamically, falling back to
+   * the default constant or the first available location type.
+   */
+  public static function getWorkLocationTypeId(): int {
+    $locationTypeId = CRM_Core_PseudoConstant::getKey('CRM_Core_DAO_Address', 'location_type_id', 'Work');
+    if ($locationTypeId) {
+      return (int) $locationTypeId;
+    }
+    $defaultLocation = CRM_Core_BAO_LocationType::getDefault();
+    if ($defaultLocation && !empty($defaultLocation->id)) {
+      return (int) $defaultLocation->id;
+    }
+    return self::LOCATION_TYPE_ID_WORK;
+  }
+
+  /**
+   * Retrieves the ID of the "Donation" financial type dynamically, falling back to 1.
+   */
+  public static function getDonationFinancialTypeId(): int {
+    $financialTypeId = CRM_Core_PseudoConstant::getKey('CRM_Contribute_BAO_Contribution', 'financial_type_id', 'Donation');
+    if ($financialTypeId) {
+      return (int) $financialTypeId;
+    }
+    return 1;
+  }
+
+  /**
    * The option value name of the group type for newsletter subscribers.
    */
   public const GROUP_TYPE_NEWSLETTER = 'Mailing List';
@@ -349,8 +376,11 @@ class CRM_Twingle_Submission {
   public static function shareWorkAddress(
     int $contact_id,
     int $organisation_id,
-    int $location_type_id = self::LOCATION_TYPE_ID_WORK
+    ?int $location_type_id = NULL
   ) {
+    if ($location_type_id === NULL) {
+      $location_type_id = self::getWorkLocationTypeId();
+    }
     // Check whether organisation has a WORK address.
     $existing_org_addresses = civicrm_api3('Address', 'get', [
       'contact_id'       => $organisation_id,
@@ -381,6 +411,29 @@ class CRM_Twingle_Submission {
   }
 
   /**
+   * Retrieves the ID of the "Employee of" relationship type dynamically,
+   * falling back to the default constant.
+   */
+  public static function getEmployerRelationshipTypeId(): int {
+    try {
+      /** @var array{values: array<int|string, array{id: int|string}>} $result */
+      $result = civicrm_api3('RelationshipType', 'get', [
+        'name_a_b' => 'Employee of',
+        'return' => ['id'],
+        'options' => ['limit' => 1],
+      ]);
+      $relationship_type = reset($result['values']);
+      if (is_array($relationship_type) && isset($relationship_type['id'])) {
+        return (int) $relationship_type['id'];
+      }
+    }
+    catch (CRM_Core_Exception $e) {
+      // Fall through to the default.
+    }
+    return self::EMPLOYER_RELATIONSHIP_TYPE_ID;
+  }
+
+  /**
    * Updates or creates an employer relationship between contact and
    * organisation.
    *
@@ -392,9 +445,11 @@ class CRM_Twingle_Submission {
    * @throws \CRM_Core_Exception
    */
   public static function updateEmployerRelation(int $contact_id, int $organisation_id): void {
+    $employer_relationship_type_id = self::getEmployerRelationshipTypeId();
+
     // see if there is already one
     $existing_relationship = civicrm_api3('Relationship', 'get', [
-      'relationship_type_id' => self::EMPLOYER_RELATIONSHIP_TYPE_ID,
+      'relationship_type_id' => $employer_relationship_type_id,
       'contact_id_a' => $contact_id,
       'contact_id_b' => $organisation_id,
       'is_active' => 1,
@@ -403,7 +458,7 @@ class CRM_Twingle_Submission {
     if ($existing_relationship['count'] === 0) {
       // There is currently no (active) relationship between these contacts.
       $new_relationship_data = [
-        'relationship_type_id' => self::EMPLOYER_RELATIONSHIP_TYPE_ID,
+        'relationship_type_id' => $employer_relationship_type_id,
         'contact_id_a' => $contact_id,
         'contact_id_b' => $organisation_id,
         'is_active' => 1,
@@ -611,8 +666,16 @@ class CRM_Twingle_Submission {
       }
     }
 
-    // Add configured location type to parameters.
-    $this->params['location_type_id'] = (int) $this->profile->getAttribute('location_type_id');
+    // Add configured location type to parameters if address data is present.
+    $hasAddress = !empty($this->params['street_address'])
+      || !empty($this->params['postal_code'])
+      || !empty($this->params['city'])
+      || !empty($this->params['country']);
+
+    if ($hasAddress) {
+      $locationTypeId = (int) $this->profile->getAttribute('location_type_id');
+      $this->params['location_type_id'] = $locationTypeId ?: self::getWorkLocationTypeId();
+    }
 
     // Exclude address for now when retrieving/creating the individual contact
     // as we are checking organization address first and share it with the
@@ -725,7 +788,8 @@ class CRM_Twingle_Submission {
         if ([] !== $submitted_address) {
           $organisation_data += $submitted_address;
           // Use configured location type for organisation address.
-          $organisation_data['location_type_id'] = (int) $profile->getAttribute('location_type_id_organisation');
+          $locationTypeIdOrg = (int) $profile->getAttribute('location_type_id_organisation');
+          $organisation_data['location_type_id'] = $locationTypeIdOrg ?: self::getWorkLocationTypeId();
         }
         if (!is_int($organisation_id = self::getContact(
           'Organization',
@@ -779,7 +843,7 @@ class CRM_Twingle_Submission {
         && self::shareWorkAddress(
           $contact_id,
           $organisation_id,
-          (int) $profile->getAttribute('location_type_id_organisation')
+          (int) ($profile->getAttribute('location_type_id_organisation') ?: self::getWorkLocationTypeId())
         )
       );
 
@@ -1009,11 +1073,12 @@ class CRM_Twingle_Submission {
       // Set financial type depending on donation rhythm. This applies for
       // initial recurring contributions and subsequent single contributions.
       if ($params['donation_rhythm'] !== 'one_time') {
-        $contribution_data['financial_type_id'] = $profile->getAttribute('financial_type_id_recur');
+        $financialTypeId = $profile->getAttribute('financial_type_id_recur');
       }
       else {
-        $contribution_data['financial_type_id'] = $profile->getAttribute('financial_type_id');
+        $financialTypeId = $profile->getAttribute('financial_type_id');
       }
+      $contribution_data['financial_type_id'] = $financialTypeId ?: self::getDonationFinancialTypeId();
 
       // Create (recurring) contribution.
       // Those will have a donation_rhythm different from "one_time" and no
@@ -1324,7 +1389,9 @@ class CRM_Twingle_Submission {
       elseif ($product['id'] === self::TWINGLE_ADDITIONAL_DONATION_ID) {
         $additional_donation_financial_type_id = $profile->getAttribute('shop_additional_donation_financial_type', 1);
         $line_item_data['financial_type_id'] = $additional_donation_financial_type_id;
-        $line_item_data['price_field_id'] = 1;  # Hard-code to 1 which is the default for "contribution_amount"
+        // Use the default price field ("contribution_amount"), whose ID is not
+        // guaranteed to be 1.
+        $line_item_data += self::getDefaultPriceFieldData();
       }
       // If not found, use the shops default financial type
       else {
@@ -1368,8 +1435,6 @@ class CRM_Twingle_Submission {
         'unit_price' => $donation_sum,
         'line_total' => $donation_sum,
         'financial_type_id' => $donation_financial_type_id,
-        // Hard-code to 1 which is the default for "contribution_amount"
-        'price_field_id' => 1,
         'sequential' => 1,
       ];
       $donation_line_item_data += self::getDefaultPriceFieldData();
