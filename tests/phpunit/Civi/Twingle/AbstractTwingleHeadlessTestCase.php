@@ -31,7 +31,13 @@ abstract class AbstractTwingleHeadlessTestCase extends TestCase implements Headl
    */
   public function setUpHeadless(): CiviEnvBuilder {
     return \Civi\Test::headless()
-      ->install(['de.systopia.xcm', 'org.project60.sepa', 'de.systopia.identitytracker'])
+      ->install([
+        'civi_contribute',
+        'civi_member',
+        'de.systopia.xcm',
+        'org.project60.sepa',
+        'de.systopia.identitytracker',
+      ])
       ->installMe(__DIR__)
       ->apply();
   }
