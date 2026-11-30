@@ -208,7 +208,6 @@ class CRM_Twingle_Form_Profile extends CRM_Core_Form {
               Civi::log()->error($exception->getLogMessage());
               CRM_Core_Session::setStatus(E::ts('The profile is invalid and cannot be copied.'), E::ts('Error'));
               CRM_Utils_System::redirect(CRM_Utils_System::url('civicrm/admin/settings/twingle/profiles', 'reset=1'));
-              return;
             }
           }
           catch (ProfileException $exception) {
@@ -216,7 +215,6 @@ class CRM_Twingle_Form_Profile extends CRM_Core_Form {
               Civi::log()->error($exception->getLogMessage());
               CRM_Core_Session::setStatus(E::ts('The profile to be copied could not be found.'), E::ts('Error'));
               CRM_Utils_System::redirect(CRM_Utils_System::url('civicrm/admin/settings/twingle/profiles', 'reset=1'));
-              return;
             }
           }
           catch (Civi\Core\Exception\DBQueryException $e) {
@@ -226,7 +224,6 @@ class CRM_Twingle_Form_Profile extends CRM_Core_Form {
               E::ts('Error')
             );
             CRM_Utils_System::redirect(CRM_Utils_System::url('civicrm/admin/settings/twingle/profiles', 'reset=1'));
-            return;
           }
         }
         CRM_Utils_System::setTitle(E::ts('New Twingle API profile'));
