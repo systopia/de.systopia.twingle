@@ -11,6 +11,8 @@ parameters:
 		# enabled. Obsolete with CiviCRM 6.20.
 		# https://github.com/civicrm/civicrm-core/pull/36493
 		implicitSmartyMethodsUsed: false
+		optionalExtensions:
+			- civi_member
 	paths:
 		- api
 		- Civi

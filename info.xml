@@ -26,6 +26,7 @@
     <psr0 prefix="CRM_" path="."/>
   </classloader>
   <requires>
+    <ext>civi_contribute</ext>
     <ext>de.systopia.xcm</ext>
   </requires>
   <civix>

@@ -436,54 +436,63 @@ class CRM_Twingle_Form_Profile extends CRM_Core_Form {
       ['class' => 'crm-select2 huge']
     );
 
+    $civiMemberInstalled = CRM_Extension_System::singleton()->getMapper()->isActiveModule('civi_member');
+    $campaignTargets = [
+      'contribution' => E::ts('Contribution'),
+      'recurring'    => E::ts('Recurring Contribution'),
+      'contact'      => E::ts('Contacts (XCM)'),
+    ];
+    if ($civiMemberInstalled) {
+      $campaignTargets['membership'] = E::ts('Membership');
+    }
+    if (\CRM_Twingle_Submission::civiSepaEnabled()) {
+      $campaignTargets['mandate'] = E::ts('SEPA Mandate');
+    }
+
     $this->add(
       'select',
       'campaign_targets',
       E::ts('Set Campaign for'),
-      [
-        'contribution' => E::ts('Contribution'),
-        'recurring'    => E::ts('Recurring Contribution'),
-        'membership'   => E::ts('Membership'),
-        'mandate'      => E::ts('SEPA Mandate'),
-        'contact'      => E::ts('Contacts (XCM)'),
-      ],
-      // is not required
+      $campaignTargets,
       FALSE,
       ['class' => 'crm-select2 huge', 'multiple' => 'multiple']
     );
 
-    $this->add(
-      'select',
-      'membership_type_id',
-      E::ts('Create membership of type'),
-      ['' => E::ts('- none -')] + static::getMembershipTypes(),
-      FALSE,
-      ['class' => 'crm-select2 huge']
-    );
-    $this->add(
-      'select',
-      'membership_type_id_recur',
-      E::ts('Create membership of type (recurring)'),
-      ['' => E::ts('- none -')] + static::getMembershipTypes(),
-      FALSE,
-      ['class' => 'crm-select2 huge']
-    );
-    $this->add(
-      'checkbox',
-      'membership_for_organisation',
-      E::ts('Create membership for the organisation')
-    );
-    $this->add(
+    $this->assign('civi_member_installed', $civiMemberInstalled);
+    if ($civiMemberInstalled) {
+      $this->add(
+        'select',
+        'membership_type_id',
+        E::ts('Create membership of type'),
+        ['' => E::ts('- none -')] + static::getMembershipTypes(),
+        FALSE,
+        ['class' => 'crm-select2 huge']
+      );
+      $this->add(
+        'select',
+        'membership_type_id_recur',
+        E::ts('Create membership of type (recurring)'),
+        ['' => E::ts('- none -')] + static::getMembershipTypes(),
+        FALSE,
+        ['class' => 'crm-select2 huge']
+      );
+      $this->add(
+        'checkbox',
+        'membership_for_organisation',
+        E::ts('Create membership for the organisation')
+      );
+      $this->add(
         'text',
         'membership_postprocess_call',
         E::ts('API Call for Membership Postprocessing')
-    );
-    $this->addRule(
-      'membership_postprocess_call',
-      E::ts("The API call must have the form 'Entity.Action'."),
-      'regex',
-      '/^[A-Za-z_]+[.][A-Za-z_]+$/'
-    );
+      );
+      $this->addRule(
+        'membership_postprocess_call',
+        E::ts("The API call must have the form 'Entity.Action'."),
+        'regex',
+        '/^[A-Za-z_]+[.][A-Za-z_]+$/'
+      );
+    }
 
     $this->add(
       'text',
