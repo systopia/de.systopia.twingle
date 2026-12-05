@@ -617,6 +617,7 @@ class CRM_Twingle_Profile {
       'pi_applepay' => E::ts('Apple Pay'),
       'pi_googlepay' => E::ts('Google Pay'),
       'pi_paydirekt' => E::ts('Paydirekt'),
+      'pi_wero' => E::ts('Wero'),
       'pi_twint' => E::ts('Twint'),
       'pi_ideal' => E::ts('iDEAL'),
       'pi_post_finance' => E::ts('Postfinance'),
