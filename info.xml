@@ -18,7 +18,7 @@
   <version>1.10.0-dev</version>
   <develStage>dev</develStage>
   <compatibility>
-    <ver>5.76</ver>
+    <ver>6.16</ver>
   </compatibility>
   <comments/>
   <classloader>
@@ -26,6 +26,7 @@
     <psr0 prefix="CRM_" path="."/>
   </classloader>
   <requires>
+    <ext>civi_contribute</ext>
     <ext>de.systopia.xcm</ext>
   </requires>
   <civix>

@@ -172,28 +172,30 @@
           <td class="content">{$form.campaign_targets.html}</td>
         </tr>
 
-        <tr class="crm-section">
-          <td class="label">{$form.membership_type_id.label}</td>
-          <td class="content">{$form.membership_type_id.html}</td>
-        </tr>
-        <tr class="crm-section">
-          <td class="label">{$form.membership_type_id_recur.label}</td>
-          <td class="content">{$form.membership_type_id_recur.html}</td>
-        </tr>
-        <tr class="crm-section">
-          <td class="label">
-            {$form.membership_for_organisation.label}
-            {help id="id-membership_for_organisation" title=$form.membership_for_organisation.textLabel}
-          </td>
-          <td class="content">{$form.membership_for_organisation.html}</td>
-        </tr>
-        <tr class="crm-section twingle-postprocess-call">
-          <td class="label">
-            {$form.membership_postprocess_call.label}
-            {help id="id-membership-postprocessing-call" title=$form.membership_postprocess_call.textLabel}
-          </td>
-          <td class="content">{$form.membership_postprocess_call.html}</td>
-        </tr>
+        {if $civi_member_installed}
+          <tr class="crm-section">
+            <td class="label">{$form.membership_type_id.label}</td>
+            <td class="content">{$form.membership_type_id.html}</td>
+          </tr>
+          <tr class="crm-section">
+            <td class="label">{$form.membership_type_id_recur.label}</td>
+            <td class="content">{$form.membership_type_id_recur.html}</td>
+          </tr>
+          <tr class="crm-section">
+            <td class="label">
+              {$form.membership_for_organisation.label}
+              {help id="id-membership_for_organisation" title=$form.membership_for_organisation.textLabel}
+            </td>
+            <td class="content">{$form.membership_for_organisation.html}</td>
+          </tr>
+          <tr class="crm-section twingle-postprocess-call">
+            <td class="label">
+              {$form.membership_postprocess_call.label}
+              {help id="id-membership-postprocessing-call" title=$form.membership_postprocess_call.textLabel}
+            </td>
+            <td class="content">{$form.membership_postprocess_call.html}</td>
+          </tr>
+        {/if}
 
         <tr class="crm-section">
           <td class="label">{$form.contribution_source.label}</td>

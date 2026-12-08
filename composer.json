@@ -20,15 +20,17 @@
     },
     "require": {
         "php": "^8.1",
-        "civicrm/civicrm-core": ">=5.76",
-        "civicrm/civicrm-packages": ">=5.76",
+        "civicrm/civicrm-core": ">=6.16",
+        "civicrm/civicrm-packages": ">=6.16",
         "systopia/de.systopia.xcm": "^1.15"
     },
     "require-dev": {
         "project60/org.project60.sepa": "^1.14"
     },
     "autoload": {
-        "classmap": ["ComposerHelper.php"]
+        "classmap": [
+            "ComposerHelper.php"
+        ]
     },
     "scripts": {
         "pre-update-cmd": [
@@ -67,11 +69,14 @@
         ]
     },
     "conflict": {
-        "pear/mail_mime": "<1.10.2"
+        "pear/mail_mime": "<1.10.2",
+        "pear/pear-core-minimal": "<1.10.16",
+        "symfony/polyfill-php82": "<1.28",
+        "ezyang/htmlpurifier": "<4.19.0"
     },
-    "extra": {
-        "branch-alias": {
-            "dev-master": "1.10.x-dev"
-        }
-    }
+    "_comment": [
+        "PEAR_ErrorStack::singleton() overridden in CRM_Core_Error is static since pear/pear-core v1.10.16",
+        "symfony/polyfill-php82 >=1.28 is required for the ini_parse_quantity() polyfill that CiviCRM core calls during bootstrap; civicrm-core only requires ^1.0, so prefer-lowest would otherwise pick v1.27.0 (without the polyfill) and break PHPUnit on PHP 8.1",
+        "ezyang/htmlpurifier >=4.19.0 is required for CiviCRM Core 6.16.0+ but the dependency version was not updated in CiviCRM Core. Obsolete with CiviCRM Core 6.21.0."
+    ]
 }
