@@ -307,12 +307,6 @@ parameters:
 			path: CRM/Twingle/BAO/TwingleShop.php
 
 		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: CRM/Twingle/BAO/TwingleShop.php
-
-		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
 			count: 1
@@ -499,6 +493,12 @@ parameters:
 			path: CRM/Twingle/Form/Profile.php
 
 		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 3
+			path: CRM/Twingle/Form/Profile.php
+
+		-
 			message: '#^Cannot access offset ''values'' on array\|int\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -657,7 +657,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 7
+			count: 4
 			path: CRM/Twingle/Submission.php
 
 		-
@@ -768,12 +768,6 @@ parameters:
 			path: CRM/Twingle/Submission.php
 
 		-
-			message: '#^Parameter \#1 \$array of function reset is passed by reference, so it expects variables only\.$#'
-			identifier: argument.byRef
-			count: 1
-			path: CRM/Twingle/Submission.php
-
-		-
 			message: '#^Parameter \#1 \$donation_rhythm of static method CRM_Twingle_Submission\:\:getFrequencyMapping\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -807,12 +801,6 @@ parameters:
 			message: '#^Parameter \#2 \$datetime of static method DateTime\:\:createFromFormat\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: CRM/Twingle/Submission.php
-
-		-
-			message: '#^Parameter \#2 \$error_code of class Civi\\Twingle\\Exceptions\\BaseException constructor expects string, null given\.$#'
-			identifier: argument.type
-			count: 1
 			path: CRM/Twingle/Submission.php
 
 		-

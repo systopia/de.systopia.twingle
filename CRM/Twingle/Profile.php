@@ -634,15 +634,17 @@ class CRM_Twingle_Profile {
    * @return CRM_Twingle_Profile
    */
   public static function createDefaultProfile($name = 'default') {
+    $workLocationTypeId = CRM_Twingle_Submission::getWorkLocationTypeId();
+    $donationFinancialTypeId = CRM_Twingle_Submission::getDonationFinancialTypeId();
     return new CRM_Twingle_Profile($name, [
       'selector'          => NULL,
       'xcm_profile'       => '',
-      'location_type_id'  => CRM_Twingle_Submission::LOCATION_TYPE_ID_WORK,
-      'location_type_id_organisation' => CRM_Twingle_Submission::LOCATION_TYPE_ID_WORK,
+      'location_type_id'  => $workLocationTypeId,
+      'location_type_id_organisation' => $workLocationTypeId,
       // "Donation"
-      'financial_type_id' => 1,
+      'financial_type_id' => $donationFinancialTypeId,
       // "Donation"
-      'financial_type_id_recur' => 1,
+      'financial_type_id_recur' => $donationFinancialTypeId,
       'use_booking_date' => TRUE,
       // "EFT"
       'pi_banktransfer' => 5,
@@ -687,9 +689,9 @@ class CRM_Twingle_Profile {
       'map_as_contribution_notes' => [],
       'map_as_contact_notes' => [],
       'enable_shop_integration' => FALSE,
-      'shop_financial_type' => 1,
-      'shop_donation_financial_type' => 1,
-      'shop_additional_donation_financial_type' => 1,
+      'shop_financial_type' => $donationFinancialTypeId,
+      'shop_donation_financial_type' => $donationFinancialTypeId,
+      'shop_additional_donation_financial_type' => $donationFinancialTypeId,
       'shop_map_products' => FALSE,
     ]
     // Add contribution status for all payment methods.
