@@ -522,6 +522,10 @@ class CRM_Twingle_Profile {
           'label' => E::ts('CiviSEPA creditor'),
           'required' => CRM_Twingle_Submission::civiSepaEnabled(),
         ],
+        'anonymous_contact_id' => [
+          'label' => E::ts('Anonymous Contact'),
+          'required' => FALSE,
+        ],
         'gender_male' => [
           'label' => E::ts('Gender option for submitted value "male"'),
           'required' => TRUE,
@@ -664,6 +668,7 @@ class CRM_Twingle_Profile {
       'pi_bancontact' => NULL,
       'pi_generic' => NULL,
       'sepa_creditor_id' => NULL,
+      'anonymous_contact_id' => NULL,
       'gender_male' => 2,
       'gender_female' => 1,
       'gender_other' => 3,

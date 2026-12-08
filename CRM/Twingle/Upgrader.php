@@ -170,4 +170,15 @@ class CRM_Twingle_Upgrader extends CRM_Extension_Upgrader_Base {
     return TRUE;
   }
 
+   /**
+   * Set new profile option "anonymous_contact_id" on existing profiles.
+   */
+  public function upgrade_5200(): bool {
+    $this->ctx->log->info('Set new profile option "anonymous_contact_id" on existing profiles.');
+    foreach (CRM_Twingle_Profile::getProfiles() as $profile) {
+      $profile->setAttribute('anonymous_contact_id', NULL);
+      $profile->saveProfile();
+    }
+    return TRUE;
+  }
 }

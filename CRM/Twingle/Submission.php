@@ -678,11 +678,20 @@ class CRM_Twingle_Submission {
     $contact_id = $this->getResultValue('contact');
 
     if ((bool) $params['is_anonymous']) {
+      $anonymousContactId = $profile->getAttribute('anonymous_contact_id');
+      if (!is_numeric($anonymousContactId)) {
+        throw new CRM_Core_Exception('Profile has no anonymous contact configured.');
+      }
       // Retrieve the ID of the contact to use for anonymous donations defined
       // within the profile
-      $contact_id = civicrm_api3('Contact', 'getsingle', [
-        'id' => $profile->getAttribute('anonymous_contact_id'),
-      ])['id'];
+      try {
+        $contact_id = (int) civicrm_api3('Contact', 'getsingle', [
+          'id' => $anonymousContactId,
+        ])['id'];
+      }
+      catch (CRM_Core_Exception $exception) {
+        throw new CRM_Core_Exception('Profile has invalid anonymous contact configured.');
+      }
     }
     else {
       // Remove parameter "id".

@@ -96,6 +96,10 @@
         {/if}
 
         <tr class="crm-section">
+          <td class="label">{ts}Anonymous Contact{/ts}</td>
+          <td class="content">{$form.anonymous_contact_id.html}</td>
+        </tr>
+        <tr class="crm-section">
           <td class="label">{ts}Gender/Prefix for value 'male'{/ts}</td>
           <td class="content">{$form.gender_male.html} / {$form.prefix_male.html}</td>
         </tr>
