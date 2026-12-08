@@ -18,9 +18,11 @@ declare(strict_types = 1);
 use Civi\API\Event\PrepareEvent;
 use Civi\Core\LogManager;
 use Civi\Test\Api3TestTrait;
+use Civi\Api4\Address;
 use Civi\Api4\Contribution;
 use Civi\Api4\Group;
 use Civi\Api4\GroupContact;
+use Civi\Api4\LocationType;
 use Civi\Api4\Membership;
 use Civi\Api4\MembershipType;
 use Civi\Twingle\AbstractTwingleHeadlessTestCase;
@@ -148,6 +150,95 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
   }
 
   /**
+   * Test that the submitted address of an individual uses the location type
+   * configured in the profile.
+   */
+  public function testIndividualAddressUsesProfileLocationType(): void {
+    $home_location_type_id = self::getLocationTypeId('Home');
+    $profile = \CRM_Twingle_Profile::getProfileForProject(self::PROJECT_ID);
+    $profile->setAttribute('location_type_id', $home_location_type_id);
+    $profile->saveProfile();
+
+    /** @var array{values: array{contact: int}} $result */
+    $result = civicrm_api3('TwingleDonation', 'submit', [
+      'user_firstname' => 'Erika',
+      'user_lastname' => 'Mustermann',
+      'user_street' => 'Musterstraße 1',
+      'user_postal_code' => '12345',
+      'user_city' => 'Musterstadt',
+    ] + self::SUBMISSION);
+
+    $address = Address::get(FALSE)
+      ->addSelect('location_type_id', 'street_address')
+      ->addWhere('contact_id', '=', $result['values']['contact'])
+      ->execute()
+      ->single();
+    self::assertSame($home_location_type_id, $address['location_type_id']);
+    self::assertSame('Musterstraße 1', $address['street_address']);
+  }
+
+  /**
+   * Test that the submitted address of a company submission is stored on the
+   * organization with the configured organization location type and shared
+   * with the individual.
+   */
+  public function testCompanyAddressUsesProfileLocationType(): void {
+    $home_location_type_id = self::getLocationTypeId('Home');
+    $work_location_type_id = self::getLocationTypeId('Work');
+    $profile = \CRM_Twingle_Profile::getProfileForProject(self::PROJECT_ID);
+    $profile->setAttribute('location_type_id', $home_location_type_id);
+    $profile->setAttribute('location_type_id_organisation', $work_location_type_id);
+    $profile->saveProfile();
+
+    /** @var array{values: array{contact: int, organization: int}} $result */
+    $result = civicrm_api3('TwingleDonation', 'submit', [
+      'user_firstname' => 'Erika',
+      'user_lastname' => 'Mustermann',
+      'user_company' => 'Example GmbH',
+      'user_street' => 'Musterstraße 1',
+      'user_postal_code' => '12345',
+      'user_city' => 'Musterstadt',
+    ] + self::SUBMISSION);
+
+    $organisation_address = Address::get(FALSE)
+      ->addSelect('id', 'location_type_id')
+      ->addWhere('contact_id', '=', $result['values']['organization'])
+      ->execute()
+      ->single();
+    self::assertSame($work_location_type_id, $organisation_address['location_type_id']);
+
+    $contact_address = Address::get(FALSE)
+      ->addSelect('location_type_id', 'master_id')
+      ->addWhere('contact_id', '=', $result['values']['contact'])
+      ->execute()
+      ->single();
+    self::assertSame($work_location_type_id, $contact_address['location_type_id']);
+    self::assertSame($organisation_address['id'], $contact_address['master_id']);
+  }
+
+  /**
+   * Test that no address is created when the submission contains no address
+   * data.
+   */
+  public function testSubmissionWithoutAddressCreatesNoAddress(): void {
+    /** @var array{values: array{contact: int}} $result */
+    $result = civicrm_api3('TwingleDonation', 'submit', [
+      'user_firstname' => 'Erika',
+      'user_lastname' => 'Mustermann',
+      'user_country' => NULL,
+    ] + self::SUBMISSION);
+
+    self::assertSame(
+      0,
+      Address::get(FALSE)
+        ->selectRowCount()
+        ->addWhere('contact_id', '=', $result['values']['contact'])
+        ->execute()
+        ->countMatched()
+    );
+  }
+
+  /**
    * Test that an instalment is recorded on the contact of its recurring
    * contribution, whatever company the instalment names, and that this contact
    * joins the donation receipt groups.
@@ -206,6 +297,7 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
    * by default and for the organisation when the profile says so.
    */
   public function testCompanyMembership(): void {
+    /** @phpstan-var array{id: int|string} $ownerOrg */
     $ownerOrg = $this->callAPISuccess('Contact', 'create', [
       'contact_type' => 'Organization',
       'organization_name' => 'Twingle Membership Org',
@@ -240,6 +332,14 @@ class api_v3_TwingleDonation_SubmitTest extends AbstractTwingleHeadlessTestCase 
       $result['values']['organization'],
       self::getMembershipContactId($result['values']['membership']['id'])
     );
+  }
+
+  private static function getLocationTypeId(string $name): int {
+    return (int) LocationType::get(FALSE)
+      ->addSelect('id')
+      ->addWhere('name', '=', $name)
+      ->execute()
+      ->single()['id'];
   }
 
   private static function getMembershipContactId(int|string $membership_id): int {

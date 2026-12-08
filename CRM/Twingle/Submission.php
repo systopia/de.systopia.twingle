@@ -32,11 +32,11 @@ class CRM_Twingle_Submission {
    */
   public static function getWorkLocationTypeId(): int {
     $locationTypeId = CRM_Core_PseudoConstant::getKey('CRM_Core_DAO_Address', 'location_type_id', 'Work');
-    if ($locationTypeId) {
+    if (is_numeric($locationTypeId)) {
       return (int) $locationTypeId;
     }
     $defaultLocation = CRM_Core_BAO_LocationType::getDefault();
-    if ($defaultLocation && !empty($defaultLocation->id)) {
+    if (NULL !== $defaultLocation) {
       return (int) $defaultLocation->id;
     }
     return self::LOCATION_TYPE_ID_WORK;
@@ -46,8 +46,12 @@ class CRM_Twingle_Submission {
    * Retrieves the ID of the "Donation" financial type dynamically, falling back to 1.
    */
   public static function getDonationFinancialTypeId(): int {
-    $financialTypeId = CRM_Core_PseudoConstant::getKey('CRM_Contribute_BAO_Contribution', 'financial_type_id', 'Donation');
-    if ($financialTypeId) {
+    $financialTypeId = CRM_Core_PseudoConstant::getKey(
+      'CRM_Contribute_BAO_Contribution',
+      'financial_type_id',
+      'Donation'
+    );
+    if (is_numeric($financialTypeId)) {
       return (int) $financialTypeId;
     }
     return 1;
@@ -364,7 +368,7 @@ class CRM_Twingle_Submission {
    *   The ID of the contact to share the organisation address with.
    * @param int $organisation_id
    *   The ID of the organisation whose address to share with the contact.
-   * @param int $location_type_id
+   * @param ?int $location_type_id
    *   The ID of the location type to use for address lookup.
    *
    * @return boolean
@@ -377,7 +381,7 @@ class CRM_Twingle_Submission {
     int $contact_id,
     int $organisation_id,
     ?int $location_type_id = NULL
-  ) {
+  ): bool {
     if ($location_type_id === NULL) {
       $location_type_id = self::getWorkLocationTypeId();
     }
@@ -428,7 +432,7 @@ class CRM_Twingle_Submission {
       }
     }
     catch (CRM_Core_Exception $e) {
-      // Fall through to the default.
+      // @ignoreException Fall through to the default.
     }
     return self::EMPLOYER_RELATIONSHIP_TYPE_ID;
   }
@@ -636,6 +640,18 @@ class CRM_Twingle_Submission {
     }
   }
 
+  /**
+   * Retrieves the location type ID configured in the given profile attribute,
+   * falling back to the "Work" location type when none is configured.
+   */
+  private function getProfileLocationTypeId(string $attribute_name): int {
+    $location_type_id = $this->profile->getAttribute($attribute_name);
+    if (is_numeric($location_type_id) && 0 !== (int) $location_type_id) {
+      return (int) $location_type_id;
+    }
+    return self::getWorkLocationTypeId();
+  }
+
   protected function prepareAddressParams(): array {
     foreach ([
       'user_street' => 'street_address',
@@ -666,17 +682,6 @@ class CRM_Twingle_Submission {
       }
     }
 
-    // Add configured location type to parameters if address data is present.
-    $hasAddress = !empty($this->params['street_address'])
-      || !empty($this->params['postal_code'])
-      || !empty($this->params['city'])
-      || !empty($this->params['country']);
-
-    if ($hasAddress) {
-      $locationTypeId = (int) $this->profile->getAttribute('location_type_id');
-      $this->params['location_type_id'] = $locationTypeId ?: self::getWorkLocationTypeId();
-    }
-
     // Exclude address for now when retrieving/creating the individual contact
     // as we are checking organization address first and share it with the
     // individual.
@@ -686,13 +691,17 @@ class CRM_Twingle_Submission {
       'postal_code',
       'city',
       'country',
-      'location_type_id',
     ] as $address_component) {
       if (!empty($this->params[$address_component])) {
         $submitted_address[$address_component] = $this->params[$address_component];
         unset($this->params[$address_component]);
       }
     }
+
+    if ([] !== $submitted_address) {
+      $submitted_address['location_type_id'] = $this->getProfileLocationTypeId('location_type_id');
+    }
+
     return $submitted_address;
   }
 
@@ -788,8 +797,7 @@ class CRM_Twingle_Submission {
         if ([] !== $submitted_address) {
           $organisation_data += $submitted_address;
           // Use configured location type for organisation address.
-          $locationTypeIdOrg = (int) $profile->getAttribute('location_type_id_organisation');
-          $organisation_data['location_type_id'] = $locationTypeIdOrg ?: self::getWorkLocationTypeId();
+          $organisation_data['location_type_id'] = $this->getProfileLocationTypeId('location_type_id_organisation');
         }
         if (!is_int($organisation_id = self::getContact(
           'Organization',
@@ -843,7 +851,7 @@ class CRM_Twingle_Submission {
         && self::shareWorkAddress(
           $contact_id,
           $organisation_id,
-          (int) ($profile->getAttribute('location_type_id_organisation') ?: self::getWorkLocationTypeId())
+          $this->getProfileLocationTypeId('location_type_id_organisation')
         )
       );
 
@@ -1078,7 +1086,11 @@ class CRM_Twingle_Submission {
       else {
         $financialTypeId = $profile->getAttribute('financial_type_id');
       }
-      $contribution_data['financial_type_id'] = $financialTypeId ?: self::getDonationFinancialTypeId();
+      if (!is_numeric($financialTypeId) || 0 === (int) $financialTypeId) {
+        // No financial type configured in the profile, use "Donation".
+        $financialTypeId = self::getDonationFinancialTypeId();
+      }
+      $contribution_data['financial_type_id'] = $financialTypeId;
 
       // Create (recurring) contribution.
       // Those will have a donation_rhythm different from "one_time" and no
