@@ -322,6 +322,11 @@ class CRM_Twingle_Form_Profile extends CRM_Core_Form {
       E::ts('Use booking date if available')
     );
 
+    $this->addEntityRef(
+      'anonymous_contact_id',
+      E::ts('Anonymous Contact')
+    );
+
     $this->add(
       'select',
       'gender_male',
