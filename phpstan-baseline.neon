@@ -810,12 +810,6 @@ parameters:
 			path: CRM/Twingle/Submission.php
 
 		-
-			message: '#^Parameter \#2 \$error_code of class Civi\\Twingle\\Exceptions\\BaseException constructor expects string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: CRM/Twingle/Submission.php
-
-		-
 			message: '#^Part \$params\[''payment_method''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1

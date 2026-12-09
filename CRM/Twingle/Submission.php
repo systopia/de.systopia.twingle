@@ -1468,7 +1468,7 @@ class CRM_Twingle_Submission {
         );
         throw new BaseException(
           E::ts('Twingle membership postprocessing call has failed, see log for more information'),
-          NULL,
+          '',
           $exception
         );
       }
