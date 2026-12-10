@@ -1206,6 +1206,7 @@ class CRM_Twingle_Submission {
       );
     }
     $contribution_data['contribution_recur_id'] = $contribution_recur['id'];
+    $this->setResultValue('contribution_recur_id', (int) $contribution_recur['id']);
     $contribution_data['financial_type_id'] = $contribution_recur_data['financial_type_id'];
   }
 
