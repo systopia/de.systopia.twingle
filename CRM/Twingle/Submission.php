@@ -1206,6 +1206,7 @@ class CRM_Twingle_Submission {
       );
     }
     $contribution_data['contribution_recur_id'] = $contribution_recur['id'];
+    $this->setResultValue('contribution_recur_id', (int) $contribution_recur['id']);
     $contribution_data['financial_type_id'] = $contribution_recur_data['financial_type_id'];
   }
 
@@ -1467,7 +1468,7 @@ class CRM_Twingle_Submission {
         );
         throw new BaseException(
           E::ts('Twingle membership postprocessing call has failed, see log for more information'),
-          NULL,
+          '',
           $exception
         );
       }
